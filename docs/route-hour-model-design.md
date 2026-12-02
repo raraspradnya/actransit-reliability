@@ -50,9 +50,9 @@ AC Transit's APIs keep no history, so the team's collector (`collect.py`) has on
 data/toronto/ttc-bus-delay-data-2022.csv   raw, moved here from data/ (committed, 2 MB)
 data/toronto/weather_2022.csv              Open-Meteo hourly, downloaded by eda.ipynb if missing (committed, small)
 data/toronto/opendata_ttc_schedules.zip    current TTC GTFS, downloaded if missing (git-ignored, 29 MB)
-data/toronto/route_hour.parquet            the modeling table, written by toronto_eda.ipynb (committed, 5 MB, so modeling needs no rebuild)
-toronto_eda.ipynb                          renamed from eda.ipynb; part 1 (existing) + part 2: build and explore the route-hour table
-toronto_model.ipynb                        baseline -> Poisson regression -> gradient-boosted trees
+data/toronto/route_hour.parquet            the modeling table, written by eda.ipynb (committed, 5 MB, so modeling needs no rebuild)
+eda.ipynb                          renamed from eda.ipynb; part 1 (existing) + part 2: build and explore the route-hour table
+q1_route_hour_delays.ipynb                        baseline -> Poisson regression -> gradient-boosted trees
 ```
 
 Toronto files live in `data/toronto/` and the notebooks carry a `toronto_` prefix, so they don't mix with the team's AC Transit `data/raw`, `data/static`, `data/weather` and `explore.ipynb`. Part 1's read path changes to `data/toronto/`. Before committing, each notebook's kernel metadata is the generic `python3`, not a local kernel name.

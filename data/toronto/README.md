@@ -1,6 +1,6 @@
 # Toronto route-hour dataset
 
-`route_hour.parquet`: one row per TTC route per hour, Jan–Jun 2022, kept only when the route had scheduled trips (686,398 rows). Built by `toronto_eda.ipynb`; you don't need to rerun it.
+`route_hour.parquet`: one row per TTC route per hour, Jan–Jun 2022, kept only when the route had scheduled trips (686,398 rows). Built by `eda.ipynb`; you don't need to rerun it.
 
 ```python
 import pandas as pd
@@ -31,7 +31,7 @@ rh = pd.read_parquet("data/toronto/route_hour.parquet")  # needs pyarrow (in req
 ## Notes
 
 - Don't use `n_delays`, `ts`, `date` or `fallback` as model inputs.
-- Split by time: train before 1 May 2022, test from 1 May on (as in `toronto_model.ipynb`).
+- Split by time: train before 1 May 2022, test from 1 May on (as in `q1_route_hour_delays.ipynb`).
 - 96.7% of rows have zero delays, so predict a rate or count (e.g. Poisson), not yes/no.
 - Trips come from TTC's current schedule, because the 2022 one isn't published; it still matches 98% of 2022 delays.
 - Sources: [TTC delays (Kaggle)](https://www.kaggle.com/datasets/reihanenamdari/toronto-bus-delay-2022), [TTC schedule (Toronto Open Data)](https://open.toronto.ca/dataset/ttc-routes-and-schedules/), [weather (Open-Meteo)](https://open-meteo.com/en/docs/historical-forecast-api).

@@ -2,7 +2,7 @@
 
 **Goal:** Build a route × hour table of TTC bus delays with exposure, calendar, weather and route features, explore it, and model the delay rate against a baseline.
 
-**Architecture:** Two notebooks. `toronto_eda.ipynb` (part 1 is the existing EDA) gains a part 2 that downloads the outside data if it's missing, builds the table and writes `data/toronto/route_hour.parquet`. `toronto_model.ipynb` reads that file and fits a baseline, then a Poisson regression, then gradient-boosted trees. No `.py` modules. Checks are `assert` lines in the notebook cells, verified by executing the notebook headless.
+**Architecture:** Two notebooks. `eda.ipynb` (part 1 is the existing EDA) gains a part 2 that downloads the outside data if it's missing, builds the table and writes `data/toronto/route_hour.parquet`. `q1_route_hour_delays.ipynb` reads that file and fits a baseline, then a Poisson regression, then gradient-boosted trees. No `.py` modules. Checks are `assert` lines in the notebook cells, verified by executing the notebook headless.
 
 **Tech stack:** Python 3, pandas, numpy, matplotlib, seaborn, scikit-learn, pyarrow, Jupyter (nbconvert to execute).
 
@@ -34,23 +34,23 @@
 
 **Files:**
 - Move: `data/ttc-bus-delay-data-2022.csv` → `data/toronto/ttc-bus-delay-data-2022.csv`
-- Move: `eda.ipynb` → `toronto_eda.ipynb` (change the read path in its load cell; kernelspec becomes `python3`)
+- Move: `eda.ipynb` → `eda.ipynb` (change the read path in its load cell; kernelspec becomes `python3`)
 - Modify: `.gitignore` (add `data/toronto/*.zip` and `data/toronto/route_hour.parquet`)
 - Modify: `requirements.txt` (add `matplotlib`, `seaborn`, `scikit-learn`, `pyarrow`, `ipykernel`, `nbconvert`)
 
 **Interfaces:**
-- Produces: `toronto_eda.ipynb` reading `data/toronto/ttc-bus-delay-data-2022.csv`. Part 1 variables `raw` and `df` stay as they are; `df` gains no columns here.
+- Produces: `eda.ipynb` reading `data/toronto/ttc-bus-delay-data-2022.csv`. Part 1 variables `raw` and `df` stay as they are; `df` gains no columns here.
 
 - [ ] Step 1: `git mv` is not possible (both files are untracked). Use `mkdir -p data/toronto && mv ...` and rename the notebook.
 - [ ] Step 2: Edit the load cell path, then set `metadata.kernelspec` to `{"name": "python3", "display_name": "Python 3", "language": "python"}`.
 - [ ] Step 3: Add the requirements lines, then run `uv pip install --python .venv/bin/python -r requirements.txt`. Expected: installs cleanly.
-- [ ] Step 4: Execute `toronto_eda.ipynb`. Expected: no error outputs, 6 images.
+- [ ] Step 4: Execute `eda.ipynb`. Expected: no error outputs, 6 images.
 - [ ] Step 5: `git status --short` shows only the intended files. Commit `"Add Toronto EDA notebook and data"`.
 
-### Task 2: Outside data downloads (top of part 2 of `toronto_eda.ipynb`)
+### Task 2: Outside data downloads (top of part 2 of `eda.ipynb`)
 
 **Files:**
-- Modify: `toronto_eda.ipynb` (new markdown heading "Part 2: building the route-hour table", then one download cell)
+- Modify: `eda.ipynb` (new markdown heading "Part 2: building the route-hour table", then one download cell)
 - Creates when run: `data/toronto/weather_2022.csv`, `data/toronto/opendata_ttc_schedules.zip`
 
 **Interfaces:**
@@ -76,7 +76,7 @@
 ### Task 3: Calendar flags
 
 **Files:**
-- Modify: `toronto_eda.ipynb` (a markdown cell with a source link for each date group, then one code cell)
+- Modify: `eda.ipynb` (a markdown cell with a source link for each date group, then one code cell)
 
 **Interfaces:**
 - Produces: `day_info(d: datetime.date) -> dict` with keys `day_type` (`"weekday" | "saturday" | "sunday"`), `holiday` (bool), `uoft_phase` (`"break" | "classes" | "reading_week" | "exams" | "summer"`), `uoft_online` (bool), `school` (`"in_person" | "remote" | "off"`), `omicron` (bool).
@@ -113,7 +113,7 @@ Dates to encode. Check each against its source and correct it if the source diff
 ### Task 4: Scheduled trips and route traits from GTFS
 
 **Files:**
-- Modify: `toronto_eda.ipynb` (one code cell, plus one line of output for the match rate)
+- Modify: `eda.ipynb` (one code cell, plus one line of output for the match rate)
 
 **Interfaces:**
 - Consumes: `GTFS_ZIP`, `df` (part 1).
@@ -144,7 +144,7 @@ Dates to encode. Check each against its source and correct it if the source diff
 ### Task 5: Build and save the route-hour table
 
 **Files:**
-- Modify: `toronto_eda.ipynb` (one build cell, one assert/save cell)
+- Modify: `eda.ipynb` (one build cell, one assert/save cell)
 - Creates when run: `data/toronto/route_hour.parquet` (ignored)
 
 **Interfaces:**
@@ -158,7 +158,7 @@ Dates to encode. Check each against its source and correct it if the source diff
   - `city_lag1` (all routes, previous hour)
   - `fallback` (bool)
   
-  It's saved to `data/toronto/route_hour.parquet`; `toronto_model.ipynb` relies on exactly these names.
+  It's saved to `data/toronto/route_hour.parquet`; `q1_route_hour_delays.ipynb` relies on exactly these names.
 
 - [ ] Step 1: Write the asserts first:
   ```python
@@ -186,7 +186,7 @@ Dates to encode. Check each against its source and correct it if the source diff
 ### Task 6: EDA part 2 charts
 
 **Files:**
-- Modify: `toronto_eda.ipynb` (question-headed sections, each with code, a chart and a one-sentence takeaway; findings updated at the end)
+- Modify: `eda.ipynb` (question-headed sections, each with code, a chart and a one-sentence takeaway; findings updated at the end)
 
 **Interfaces:**
 - Consumes: `rh`, `ACCENT`, `MUTED`.
@@ -207,7 +207,7 @@ Charts. The rate is `100 * sum(n_delays) / sum(trips)`, "delays per 100 trips".
 ### Task 7: Model notebook
 
 **Files:**
-- Create: `toronto_model.ipynb`
+- Create: `q1_route_hour_delays.ipynb`
 
 **Interfaces:**
 - Consumes: `data/toronto/route_hour.parquet` (the columns from Task 5).
@@ -243,7 +243,7 @@ Cells:
 
 ### Task 8: Clean run and push
 
-- [ ] Step 1: Delete `data/toronto/route_hour.parquet`, then execute `toronto_eda.ipynb` then `toronto_model.ipynb`. Expected: both pass and the parquet is regenerated.
+- [ ] Step 1: Delete `data/toronto/route_hour.parquet`, then execute `eda.ipynb` then `q1_route_hour_delays.ipynb`. Expected: both pass and the parquet is regenerated.
 - [ ] Step 2: `git status --short` shows nothing unexpected; `git ls-files data/toronto` lists only the CSV and `weather_2022.csv`.
 - [ ] Step 3: Read `git log --oneline origin/main..` and `git diff origin/main --stat`. Every message is one short line, and only planned files changed.
 - [ ] Step 4: Commit any output refresh `"Rerun Toronto notebooks"`, then `git push origin abraham`.
